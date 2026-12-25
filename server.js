@@ -72,6 +72,7 @@ app.post("/api/report", requireToken, (req, res) => {
 		toggles: typeof body.toggles === "object" && body.toggles ? body.toggles : {},
 		biomes: typeof body.biomes === "object" && body.biomes ? body.biomes : {},
 		rarest: body.rarest && typeof body.rarest === "object" ? body.rarest : null,
+		lastBlock: body.lastBlock && typeof body.lastBlock === "object" ? body.lastBlock : null,
 		startedAt: typeof body.startedAt === "number" ? body.startedAt : session.report.startedAt,
 		receivedAt: Date.now(),
 	};
