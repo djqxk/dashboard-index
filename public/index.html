@@ -6,60 +6,99 @@
 <title>Index Hub Dashboard</title>
 <style>
   :root {
-    --bg-top: #16163a; --bg-bottom: #0c0c1e;
-    --card: #1b1b2e; --line: #2e2e40; --text: #e4e4ec; --muted: #8c8ca0;
-    --accent: #279bff; --good: #47be18; --bad: #f75b5d; --gold: #f9a71a;
+    --bg-top: #1a1033; --bg-bottom: #0a0714;
+    --panel: #1c1430cc; --panel-solid: #1c1430; --line: #3a2a5c; --line-soft: #2a1f45;
+    --text: #ece6ff; --muted: #9c8fc2;
+    --accent: #b27bff; --accent-soft: #6d4fb0;
+    --gold: #f4c94f; --gold-soft: #d9a93a;
+    --good: #6fe39a; --bad: #ff7b8a;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: var(--text); background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
-    padding: 24px 16px 60px;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 15% 0%, rgba(178,123,255,0.16), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(244,201,79,0.08), transparent 50%),
+      linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    padding: 28px 16px 70px;
   }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .brand .gem { width: 26px; height: 26px; }
+  h1 {
+    font-size: 21px; margin: 0; letter-spacing: 0.01em;
+    background: linear-gradient(90deg, var(--text), var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 22px; }
   .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px; margin-bottom: 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px; margin-bottom: 16px; backdrop-filter: blur(6px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
   }
-  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 12px; }
-  .row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .card h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+    margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .dash { width: 4px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, var(--accent), var(--gold)); }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--line-soft);
+  }
   .row:last-child { border-bottom: none; }
+  .row .left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .row .icon-wrap {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    background: var(--panel-solid); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .row .icon-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .row .icon-wrap .fallback { font-size: 14px; color: var(--accent); font-weight: 700; }
   .row .label { font-size: 14px; }
-  .row .desc { font-size: 11px; color: var(--muted); }
-  .count { font-weight: 700; color: var(--accent); }
-  .switch { position: relative; width: 42px; height: 24px; border-radius: 12px; background: #34344a; border: none; cursor: pointer; flex: none; }
-  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #eee; transition: transform .15s ease; }
-  .switch.on { background: var(--accent); }
+  .row .desc { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .count { font-weight: 700; color: var(--accent); flex: none; }
+  .switch { position: relative; width: 42px; height: 24px; border-radius: 12px; background: #2d2049; border: 1px solid var(--line); cursor: pointer; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #eee; transition: transform .15s ease; }
+  .switch.on { background: linear-gradient(90deg, var(--accent-soft), var(--accent)); border-color: var(--accent); }
   .switch.on::after { transform: translateX(18px); }
   .switch:disabled { opacity: .45; cursor: default; }
-  .rarest-name { font-size: 18px; font-weight: 700; }
-  .rarest-odds { color: var(--gold); font-size: 13px; }
+  .block-name { font-size: 19px; font-weight: 700; }
+  .block-odds { color: var(--gold); font-size: 13px; margin-top: 2px; }
+  .block-odds.unknown { color: var(--muted); font-style: italic; }
   .empty { color: var(--muted); font-size: 13px; }
   input[type=text] {
-    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
-    background: #15152a; color: var(--text); font-size: 13px; margin-bottom: 8px;
+    width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line);
+    background: #140d26; color: var(--text); font-size: 13px; margin-bottom: 10px;
   }
+  input[type=text]:focus { outline: none; border-color: var(--accent); }
   button.primary {
-    background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 14px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
+    background: linear-gradient(90deg, var(--accent-soft), var(--accent)); color: #fff; border: none;
+    border-radius: 10px; padding: 11px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
   }
   .status { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .status.bad { color: var(--bad); }
   .status.good { color: var(--good); }
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-  .pill.live { background: rgba(71,190,24,0.18); color: var(--good); }
-  .pill.stale { background: rgba(247,91,93,0.18); color: var(--bad); }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.03em; }
+  .pill.live { background: rgba(111,227,154,0.15); color: var(--good); border: 1px solid rgba(111,227,154,0.3); }
+  .pill.stale { background: rgba(255,123,138,0.12); color: var(--bad); border: 1px solid rgba(255,123,138,0.3); }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .twocol { grid-template-columns: 1fr; } }
+  .stat { background: var(--panel-solid); border: 1px solid var(--line-soft); border-radius: 12px; padding: 10px 12px; }
+  .stat .k { font-size: 10px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+  .stat .v { font-size: 14px; font-weight: 600; margin-top: 2px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Index Hub Dashboard</h1>
+  <div class="brand">
+    <svg class="gem" viewBox="0 0 24 24" fill="none"><path d="M12 2l5 5-5 15-5-15 5-5z" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#b27bff"/><stop offset="1" stop-color="#f4c94f"/></linearGradient></defs></svg>
+    <h1>Index Hub Dashboard</h1>
+  </div>
   <p class="sub">Session stats and remote switches for your Block Mayhem script.</p>
 
   <div class="card" id="tokenCard">
-    <h2>Token</h2>
+    <h2><span class="dash"></span>Connect</h2>
     <input type="text" id="tokenInput" placeholder="Paste the token you set in the hub's Dashboard tab">
     <button class="primary" id="tokenSave">Connect</button>
     <div class="status" id="tokenStatus"></div>
@@ -67,23 +106,30 @@
 
   <div id="dashboard" style="display:none;">
     <div class="card">
-      <h2>Status <span id="livePill" class="pill stale">no data yet</span></h2>
-      <div class="row"><span class="label">Session started</span><span id="startedAt" class="count">-</span></div>
-      <div class="row"><span class="label">Last report</span><span id="receivedAt" class="count">-</span></div>
+      <h2><span class="dash"></span>Status <span id="livePill" class="pill stale" style="margin-left:auto;">no data yet</span></h2>
+      <div class="twocol">
+        <div class="stat"><div class="k">Session started</div><div class="v" id="startedAt">-</div></div>
+        <div class="stat"><div class="k">Last report</div><div class="v" id="receivedAt">-</div></div>
+      </div>
     </div>
 
     <div class="card">
-      <h2>Biomes entered this session</h2>
+      <h2><span class="dash"></span>Biomes entered this session</h2>
       <div id="biomeList"><div class="empty">No biome data yet.</div></div>
     </div>
 
     <div class="card">
-      <h2>Rarest block this session</h2>
-      <div id="rarestBlock"><div class="empty">No block picked up yet.</div></div>
+      <h2><span class="dash"></span>Last block picked up</h2>
+      <div id="lastBlock"><div class="empty">No block picked up yet.</div></div>
     </div>
 
     <div class="card">
-      <h2>Switches</h2>
+      <h2><span class="dash"></span>Rarest confirmed this session</h2>
+      <div id="rarestBlock"><div class="empty">Nothing with a known rarity yet.</div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dash"></span>Switches</h2>
       <div id="toggleList"><div class="empty">Waiting for the script to report in...</div></div>
     </div>
   </div>
@@ -93,6 +139,17 @@
 const POLL_MS = 2500;
 let token = localStorage.getItem("indexhub_token") || "";
 let pollTimer = null;
+
+// Biome name -> icon file. Based on the game's own biome art; anything not listed here
+// (an unrecognised or future biome) falls back to a plain monogram instead of a guessed image.
+const BIOME_ICONS = {
+  Overworld: "icons/overworld.png",
+  Arctic: "icons/arctic.png",
+  Heaven: "icons/heaven.png",
+  Glitch: "icons/glitch.png",
+  Hell: "icons/hell.png",
+  Void: "icons/void.png",
+};
 
 const el = (id) => document.getElementById(id);
 
@@ -118,6 +175,20 @@ async function api(path, options) {
   return res.json();
 }
 
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function escapeAttr(str) { return escapeHtml(str).replace(/"/g, "&quot;"); }
+
+function iconHtml(biomeName) {
+  const src = BIOME_ICONS[biomeName];
+  if (src) {
+    return `<div class="icon-wrap"><img src="${escapeAttr(src)}" alt=""></div>`;
+  }
+  const initial = (biomeName || "?").slice(0, 1).toUpperCase();
+  return `<div class="icon-wrap"><span class="fallback">${escapeHtml(initial)}</span></div>`;
+}
+
 function renderBiomes(biomes) {
   const entries = Object.entries(biomes || {}).sort((a, b) => b[1] - a[1]);
   const list = el("biomeList");
@@ -126,19 +197,24 @@ function renderBiomes(biomes) {
     return;
   }
   list.innerHTML = entries.map(([name, count]) =>
-    `<div class="row"><span class="label">${escapeHtml(name)}</span><span class="count">${count}</span></div>`
+    `<div class="row">
+      <div class="left">${iconHtml(name)}<span class="label">${escapeHtml(name)}</span></div>
+      <span class="count">${count}</span>
+    </div>`
   ).join("");
 }
 
-function renderRarest(rarest) {
-  const box = el("rarestBlock");
-  if (!rarest || !rarest.name) {
-    box.innerHTML = '<div class="empty">No block picked up yet.</div>';
+function renderBlock(containerId, block, emptyMessage) {
+  const box = el(containerId);
+  if (!block || !block.id) {
+    box.innerHTML = `<div class="empty">${escapeHtml(emptyMessage)}</div>`;
     return;
   }
-  const odds = typeof rarest.displayChance === "number"
-    ? "1 in " + rarest.displayChance.toLocaleString() : "";
-  box.innerHTML = `<div class="rarest-name">${escapeHtml(rarest.name)}</div><div class="rarest-odds">${escapeHtml(odds)}</div>`;
+  const name = block.name || block.id;
+  const hasOdds = typeof block.displayChance === "number";
+  const odds = hasOdds ? "1 in " + block.displayChance.toLocaleString() : "Rarity not available yet";
+  box.innerHTML = `<div class="block-name">${escapeHtml(name)}</div>
+    <div class="block-odds${hasOdds ? "" : " unknown"}">${escapeHtml(odds)}</div>`;
 }
 
 function renderToggles(toggles, desired) {
@@ -153,7 +229,7 @@ function renderToggles(toggles, desired) {
     const pendingDiff = Object.prototype.hasOwnProperty.call(desired || {}, key) && desired[key] !== on;
     const desc = pendingDiff ? "Change sent, waiting for the game to pick it up..." : "";
     return `<div class="row">
-      <div><div class="label">${escapeHtml(key)}</div><div class="desc">${desc}</div></div>
+      <div class="left"><div><div class="label">${escapeHtml(key)}</div><div class="desc">${desc}</div></div></div>
       <button class="switch ${on ? "on" : ""}" data-key="${escapeAttr(key)}"></button>
     </div>`;
   }).join("");
@@ -174,13 +250,6 @@ function renderToggles(toggles, desired) {
   });
 }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-function escapeAttr(str) {
-  return escapeHtml(str).replace(/"/g, "&quot;");
-}
-
 async function poll() {
   try {
     const state = await api("/api/state");
@@ -191,7 +260,8 @@ async function poll() {
     pill.textContent = fresh ? "live" : (state.report.receivedAt ? "stale" : "no data yet");
     pill.className = "pill " + (fresh ? "live" : "stale");
     renderBiomes(state.report.biomes);
-    renderRarest(state.report.rarest);
+    renderBlock("lastBlock", state.report.lastBlock, "No block picked up yet.");
+    renderBlock("rarestBlock", state.report.rarest, "Nothing with a known rarity yet.");
     renderToggles(state.report.toggles, state.desired);
     setStatus("Connected.", "good");
   } catch (err) {
