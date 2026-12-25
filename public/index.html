@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Hub Dashboard</title>
+<style>
+  :root {
+    --bg-top: #16163a; --bg-bottom: #0c0c1e;
+    --card: #1b1b2e; --line: #2e2e40; --text: #e4e4ec; --muted: #8c8ca0;
+    --accent: #279bff; --good: #47be18; --bad: #f75b5d; --gold: #f9a71a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text); background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 12px; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: none; }
+  .row .label { font-size: 14px; }
+  .row .desc { font-size: 11px; color: var(--muted); }
+  .count { font-weight: 700; color: var(--accent); }
+  .switch { position: relative; width: 42px; height: 24px; border-radius: 12px; background: #34344a; border: none; cursor: pointer; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #eee; transition: transform .15s ease; }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { transform: translateX(18px); }
+  .switch:disabled { opacity: .45; cursor: default; }
+  .rarest-name { font-size: 18px; font-weight: 700; }
+  .rarest-odds { color: var(--gold); font-size: 13px; }
+  .empty { color: var(--muted); font-size: 13px; }
+  input[type=text] {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: #15152a; color: var(--text); font-size: 13px; margin-bottom: 8px;
+  }
+  button.primary {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .status { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .status.bad { color: var(--bad); }
+  .status.good { color: var(--good); }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pill.live { background: rgba(71,190,24,0.18); color: var(--good); }
+  .pill.stale { background: rgba(247,91,93,0.18); color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Index Hub Dashboard</h1>
+  <p class="sub">Session stats and remote switches for your Block Mayhem script.</p>
+
+  <div class="card" id="tokenCard">
+    <h2>Token</h2>
+    <input type="text" id="tokenInput" placeholder="Paste the token you set in the hub's Dashboard tab">
+    <button class="primary" id="tokenSave">Connect</button>
+    <div class="status" id="tokenStatus"></div>
+  </div>
+
+  <div id="dashboard" style="display:none;">
+    <div class="card">
+      <h2>Status <span id="livePill" class="pill stale">no data yet</span></h2>
+      <div class="row"><span class="label">Session started</span><span id="startedAt" class="count">-</span></div>
+      <div class="row"><span class="label">Last report</span><span id="receivedAt" class="count">-</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Biomes entered this session</h2>
+      <div id="biomeList"><div class="empty">No biome data yet.</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Rarest block this session</h2>
+      <div id="rarestBlock"><div class="empty">No block picked up yet.</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Switches</h2>
+      <div id="toggleList"><div class="empty">Waiting for the script to report in...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const POLL_MS = 2500;
+let token = localStorage.getItem("indexhub_token") || "";
+let pollTimer = null;
+
+const el = (id) => document.getElementById(id);
+
+function setStatus(message, kind) {
+  const node = el("tokenStatus");
+  node.textContent = message;
+  node.className = "status" + (kind ? " " + kind : "");
+}
+
+function fmtTime(ms) {
+  if (!ms) return "-";
+  return new Date(ms).toLocaleString();
+}
+
+async function api(path, options) {
+  const res = await fetch(path, {
+    ...options,
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, ...(options && options.headers) },
+  });
+  if (!res.ok) {
+    throw new Error("HTTP " + res.status);
+  }
+  return res.json();
+}
+
+function renderBiomes(biomes) {
+  const entries = Object.entries(biomes || {}).sort((a, b) => b[1] - a[1]);
+  const list = el("biomeList");
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="empty">No biome data yet.</div>';
+    return;
+  }
+  list.innerHTML = entries.map(([name, count]) =>
+    `<div class="row"><span class="label">${escapeHtml(name)}</span><span class="count">${count}</span></div>`
+  ).join("");
+}
+
+function renderRarest(rarest) {
+  const box = el("rarestBlock");
+  if (!rarest || !rarest.name) {
+    box.innerHTML = '<div class="empty">No block picked up yet.</div>';
+    return;
+  }
+  const odds = typeof rarest.displayChance === "number"
+    ? "1 in " + rarest.displayChance.toLocaleString() : "";
+  box.innerHTML = `<div class="rarest-name">${escapeHtml(rarest.name)}</div><div class="rarest-odds">${escapeHtml(odds)}</div>`;
+}
+
+function renderToggles(toggles, desired) {
+  const keys = Object.keys(toggles || {}).sort();
+  const list = el("toggleList");
+  if (keys.length === 0) {
+    list.innerHTML = '<div class="empty">Waiting for the script to report in...</div>';
+    return;
+  }
+  list.innerHTML = keys.map((key) => {
+    const on = !!toggles[key];
+    const pendingDiff = Object.prototype.hasOwnProperty.call(desired || {}, key) && desired[key] !== on;
+    const desc = pendingDiff ? "Change sent, waiting for the game to pick it up..." : "";
+    return `<div class="row">
+      <div><div class="label">${escapeHtml(key)}</div><div class="desc">${desc}</div></div>
+      <button class="switch ${on ? "on" : ""}" data-key="${escapeAttr(key)}"></button>
+    </div>`;
+  }).join("");
+  list.querySelectorAll(".switch").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.key;
+      const next = !btn.classList.contains("on");
+      btn.disabled = true;
+      try {
+        await api("/api/toggle", { method: "POST", body: JSON.stringify({ key, value: next }) });
+        btn.classList.toggle("on", next);
+      } catch (err) {
+        setStatus("Could not send that toggle: " + err.message, "bad");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function escapeAttr(str) {
+  return escapeHtml(str).replace(/"/g, "&quot;");
+}
+
+async function poll() {
+  try {
+    const state = await api("/api/state");
+    el("startedAt").textContent = state.report.startedAt ? fmtTime(state.report.startedAt * 1000) : "-";
+    el("receivedAt").textContent = fmtTime(state.report.receivedAt);
+    const fresh = state.report.receivedAt && (Date.now() - state.report.receivedAt) < 20000;
+    const pill = el("livePill");
+    pill.textContent = fresh ? "live" : (state.report.receivedAt ? "stale" : "no data yet");
+    pill.className = "pill " + (fresh ? "live" : "stale");
+    renderBiomes(state.report.biomes);
+    renderRarest(state.report.rarest);
+    renderToggles(state.report.toggles, state.desired);
+    setStatus("Connected.", "good");
+  } catch (err) {
+    setStatus("Could not reach the backend: " + err.message, "bad");
+  }
+}
+
+function startPolling() {
+  el("tokenCard").style.display = "none";
+  el("dashboard").style.display = "block";
+  poll();
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(poll, POLL_MS);
+}
+
+el("tokenSave").addEventListener("click", () => {
+  const value = el("tokenInput").value.trim();
+  if (!value) {
+    setStatus("Paste a token first.", "bad");
+    return;
+  }
+  token = value;
+  localStorage.setItem("indexhub_token", token);
+  startPolling();
+});
+
+if (token) {
+  el("tokenInput").value = token;
+  startPolling();
+}
+</script>
+</body>
+</html>
